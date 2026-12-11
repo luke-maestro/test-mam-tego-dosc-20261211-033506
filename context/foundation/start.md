@@ -66,6 +66,7 @@ Pytania podważające i odpowiedzi człowieka:
 - rodzaj: inne · krok: infrastruktura · pytanie: czy chronić podglądy i produkcję oraz czy potrzebne są konta przed szkieletem · rekomendacja: produkcja zostaje publiczna bez logowania, a podglądy chroni Cloudflare Access, jeśli plan darmowy to dopuszcza (inaczej zostają publiczne, bez danych); szkielet działa lokalnie bez żadnych kont, a konto Cloudflare i token są potrzebne dopiero do pierwszego „Wdrażamy” (zbiera je posiedzenie dostępów) · wybór: rekomendacja · rozstrzygnął: agent
 - rodzaj: inne · krok: szkielet · pytanie: czym jest szkielet Dziennika biegów i jak go uruchamiać i sprawdzać (technika) · rekomendacja: strona z zaakceptowanego prototypu przeniesiona bez zmian do public/index.html, mały serwer plików w Node.js bez zależności (port z PORT, domyślnie 4173, adres z HOST, domyślnie 127.0.0.1), jedno polecenie `npm run uruchom`, sprawdzenie składni zamiast lintera i testy rachunków w wbudowanym teście Node.js, bez nowych bibliotek poza Playwrightem 1.65.0 · wybór: rekomendacja · rozstrzygnął: agent
 - rodzaj: inne · krok: szkielet · pytanie: gdzie biegną testy ekranów i co wchodzi do polecenia sprawdzającego (technika) · rekomendacja: polecenie sprawdzające (`npm run verify`) instaluje zależności, sprawdza składnię, uruchamia testy rachunków i skan sekretów; testy ekranów w Chromium w rozdzielczościach 1280×800 i 390×844 idą do osobnego polecenia `npm run test:ci` z sekcji „Testy w CI”, bez usług lokalnych i bez workflow CI · wybór: rekomendacja · rozstrzygnął: agent
+- rodzaj: zakres · krok: roadmapa · pytanie: ile pozycji ma roadmapa i czy wdrożenie jest jej pozycją, skoro opis „Co zbuduję” nie ma części „Pierwsza wersja i następne kawałki” · rekomendacja: jedna pozycja, pierwsza wersja z opisu (bez fundamentów, bo szkielet jest gotowy), bez pozycji wdrożenia i bez wyboru hostingu, bo hosting wybiera i wdrożenie robi pierwsze „Wdrażamy”; sprawy odłożone z infrastruktury zostają w `context/foundation/infrastructure.md`, a nic z nich nie blokuje pozycji · wybór: rekomendacja · rozstrzygnął: agent
 
 ## Decyzje bez podstawy
 
@@ -109,5 +110,8 @@ Pytania podważające i odpowiedzi człowieka:
 | technologia | e5af33ee-b632-4b60-a5fb-97946d909cbc | 2026-12-11T03:38:46+00:00 | 76 | claude-sonnet-5-5 | 25 | 9069 | 800227 | 68861 | 78936 | 0.4462 | 71 | 5 | 0 | 0 | 0 | 37599 | 20 | 0 | high |
 | infrastruktura | 3301eca5-5cd9-43e6-9221-6108afcd179e | 2026-12-11T03:40:10+00:00 | 337 | claude-sonnet-5-5 | 51809 | 68217 | 1754039 | 375650 | 120197 | 0.9462 | 367 | 33 | 0 | 0 | 0 | 30353 | 36 | 4 | high |
 | szkielet | 643aa3a3-a9de-4622-b294-1b6dbcc477dc | 2026-12-11T03:45:58+00:00 | 318 | claude-sonnet-5-5 | 58 | 40497 | 3769248 | 143861 | 153935 | 1.3575 | 290 | 43 | 5 | 3 | 16 | 32167 | 53 | 0 | high |
+| roadmapa | 26d87f89-7958-41ab-97cc-7d8011d8cf10 | 2026-12-11T03:51:24+00:00 | 41 | claude-sonnet-5-5 | 11 | 5539 | 265538 | 53184 | 63259 | 0.2947 | 40 | 1 | 0 | 0 | 0 | 33835 | 13 | 0 | high |
 
 ## Pierwszy kawałek
+
+- dziennik-biegow
