@@ -61,6 +61,10 @@ Pytania podważające i odpowiedzi człowieka:
 - rodzaj: zakres · krok: prd · pytanie: czy PRD opisuje nową aplikację (od zera), skoro repo ma już commity startu, i jaki to typ produktu · rekomendacja: nowa aplikacja (greenfield), strona w przeglądarce, jedna użytkowniczka · wybór: rekomendacja · rozstrzygnął: agent
 - rodzaj: inne · krok: technologia · pytanie: w czym zbudować Dziennik biegów i czym sprawdzać ekrany · rekomendacja: zwykła strona HTML, CSS i JavaScript jak zaakceptowany prototyp (bez budowania, bez bazy, bez biblioteki wyglądu), test Node.js dla rachunków i Playwright 1.65.0 w Chromium w rozdzielczościach 1280×800 i 390×844 · wybór: rekomendacja · rozstrzygnął: agent
 
+- rodzaj: inne · krok: infrastruktura · pytanie: kto otwiera Dziennik biegów i jego podglądy, i czy aplikacja potrzebuje adresu w internecie · rekomendacja: tylko biegaczka na swoim telefonie otwiera aplikację pod stałym adresem, podglądy otwiera ona i Factory; adres produkcji jest publiczny, bo „bez kont i bez logowania” wyklucza logowanie, a strona nie ma żadnych danych · wybór: rekomendacja · rozstrzygnął: agent
+- rodzaj: inne · krok: infrastruktura · pytanie: gdzie uruchomić Dziennik biegów i jak ma być publikowany · rekomendacja: Cloudflare Workers ze statycznymi zasobami na planie darmowym (podgląd gałęzi, wersja bez włączenia i cofnięcie z linii poleceń, 0 zł), publikowany tylko workflowem GitHub Actions po wysłaniu gałęzi głównej, bez integracji Cloudflare z repo; zastępuje wskazówkę cloudflare-pages z technologii tym samym dostawcą w nowszej odmianie · wybór: rekomendacja · rozstrzygnął: agent
+- rodzaj: inne · krok: infrastruktura · pytanie: czy chronić podglądy i produkcję oraz czy potrzebne są konta przed szkieletem · rekomendacja: produkcja zostaje publiczna bez logowania, a podglądy chroni Cloudflare Access, jeśli plan darmowy to dopuszcza (inaczej zostają publiczne, bez danych); szkielet działa lokalnie bez żadnych kont, a konto Cloudflare i token są potrzebne dopiero do pierwszego „Wdrażamy” (zbiera je posiedzenie dostępów) · wybór: rekomendacja · rozstrzygnął: agent
+
 ## Decyzje bez podstawy
 
 ## Wymagania komputera
@@ -99,5 +103,6 @@ Pytania podważające i odpowiedzi człowieka:
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | prd | 535c8513-dd5c-4c45-924c-70e9d12ff8b4 | 2026-12-11T03:37:42+00:00 | 54 | claude-sonnet-5-5 | 11 | 7766 | 243452 | 60749 | 60751 | 0.3450 | 53 | 1 | 0 | 0 | 0 | 29309 | 14 | 0 | high |
 | technologia | e5af33ee-b632-4b60-a5fb-97946d909cbc | 2026-12-11T03:38:46+00:00 | 76 | claude-sonnet-5-5 | 25 | 9069 | 800227 | 68861 | 78936 | 0.4462 | 71 | 5 | 0 | 0 | 0 | 37599 | 20 | 0 | high |
+| infrastruktura | 3301eca5-5cd9-43e6-9221-6108afcd179e | 2026-12-11T03:40:10+00:00 | 337 | claude-sonnet-5-5 | 51809 | 68217 | 1754039 | 375650 | 120197 | 0.9462 | 367 | 33 | 0 | 0 | 0 | 30353 | 36 | 4 | high |
 
 ## Pierwszy kawałek
