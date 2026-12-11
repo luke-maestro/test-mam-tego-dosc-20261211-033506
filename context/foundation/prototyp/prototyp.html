@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dziennik biegów (prototyp)</title>
+<style>
+  :root { --tlo:#121212; --karta:#1e1e1e; --linia:#2e2e2e; --tekst:#f2f2f2; --przygaszony:#9a9a9a; --akcent:#fc4c02; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--tlo); color:var(--tekst); font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:560px; margin:0 auto; padding:16px; }
+  h1 { font-size:20px; margin:8px 0 16px; letter-spacing:.5px; }
+  h1 small { color:var(--przygaszony); font-weight:400; font-size:13px; }
+  .karta { background:var(--karta); border:1px solid var(--linia); border-radius:12px; padding:16px; margin-bottom:16px; }
+  .etykieta { color:var(--przygaszony); font-size:13px; text-transform:uppercase; letter-spacing:1px; }
+  .duza { font-size:56px; font-weight:800; line-height:1.1; }
+  .duza span { font-size:20px; font-weight:600; color:var(--przygaszony); margin-left:6px; }
+  form { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  form label { display:flex; flex-direction:column; gap:4px; color:var(--przygaszony); font-size:13px; }
+  form label.cala { grid-column:1 / -1; }
+  input { background:#121212; color:var(--tekst); border:1px solid var(--linia); border-radius:8px; padding:12px; font-size:18px; width:100%; }
+  button { grid-column:1 / -1; background:var(--akcent); color:#fff; border:0; border-radius:8px; padding:14px; font-size:18px; font-weight:700; cursor:pointer; }
+  .blad { grid-column:1 / -1; color:#ff6b6b; font-size:14px; min-height:1em; margin:0; }
+  ul { list-style:none; margin:0; padding:0; }
+  li { display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:12px 0; border-top:1px solid var(--linia); }
+  li:first-child { border-top:0; }
+  .data { color:var(--przygaszony); font-size:14px; }
+  .dyst { font-size:22px; font-weight:700; }
+  .tempo { font-size:22px; font-weight:800; color:var(--akcent); text-align:right; }
+  .tempo small { color:var(--przygaszony); font-weight:400; font-size:13px; }
+  .pusto { color:var(--przygaszony); padding:8px 0; }
+  .nota { color:var(--przygaszony); font-size:12px; text-align:center; margin-top:8px; }
+  @media (min-width:700px) { main { max-width:720px; } .duza { font-size:72px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Dziennik biegów <small>prototyp: dane są zmyślone</small></h1>
+
+  <section class="karta" id="tydzien" aria-label="Ten tydzień">
+    <div class="etykieta">Ten tydzień (pon–niedz)</div>
+    <div class="duza"><b id="suma">0,0</b><span>km</span></div>
+    <div class="etykieta" id="liczba-biegow"></div>
+  </section>
+
+  <section class="karta" aria-label="Nowy bieg">
+    <div class="etykieta" style="margin-bottom:12px">Nowy bieg</div>
+    <form id="formularz" novalidate>
+      <label class="cala">Data
+        <input type="date" id="data" required>
+      </label>
+      <label>Dystans (km)
+        <input type="text" inputmode="decimal" id="dystans" placeholder="5,2" required>
+      </label>
+      <label>Czas (m:ss lub g:mm:ss)
+        <input type="text" inputmode="numeric" id="czas" placeholder="28:36" required>
+      </label>
+      <p class="blad" id="blad" role="alert"></p>
+      <button type="submit">Zapisz bieg</button>
+    </form>
+  </section>
+
+  <section class="karta" aria-label="Lista biegów">
+    <div class="etykieta" style="margin-bottom:8px">Biegi</div>
+    <ul id="lista"></ul>
+  </section>
+  <p class="nota">W prototypie biegi żyją tylko w pamięci strony i znikają po odświeżeniu.</p>
+</main>
+
+<script>
+  // Dane tylko w pamięci strony (zmyślone).
+  var biegi = [];
+
+  function dzis() { return new Date(); }
+  function iso(d) { return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
+  function dniWstecz(n) { var d = dzis(); d.setDate(d.getDate() - n); return iso(d); }
+
+  // Poniedziałek tygodnia, w którym leży data (RRRR-MM-DD).
+  function poczatekTygodnia(s) {
+    var p = s.split("-"), d = new Date(+p[0], +p[1]-1, +p[2]);
+    var dow = (d.getDay() + 6) % 7;
+    d.setDate(d.getDate() - dow);
+    return iso(d);
+  }
+
+  function parsujDystans(t) {
+    var x = parseFloat(String(t).trim().replace(",", "."));
+    return (isFinite(x) && x > 0) ? x : null;
+  }
+  function parsujCzas(t) {
+    var cz = String(t).trim().split(":");
+    if (cz.length < 2 || cz.length > 3) return null;
+    var l = cz.map(Number);
+    if (l.some(function (v) { return !isFinite(v) || v < 0; })) return null;
+    var s = cz.length === 3 ? l[0]*3600 + l[1]*60 + l[2] : l[0]*60 + l[1];
+    return s > 0 ? s : null;
+  }
+  function tempo(km, sek) {
+    var s = Math.round(sek / km);
+    return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+  }
+  function km(x) { return x.toFixed(1).replace(".", ","); }
+  function ladnaData(s) {
+    var p = s.split("-");
+    var dni = ["niedz.", "pon.", "wt.", "śr.", "czw.", "pt.", "sob."];
+    return dni[new Date(+p[0], +p[1]-1, +p[2]).getDay()] + " " + p[2] + "." + p[1];
+  }
+  function czasTekst(sek) {
+    var h = Math.floor(sek / 3600), m = Math.floor(sek % 3600 / 60), s = sek % 60;
+    return (h ? h + ":" + String(m).padStart(2,"0") : m) + ":" + String(s).padStart(2,"0");
+  }
+
+  function rysuj() {
+    biegi.sort(function (a, b) { return a.data < b.data ? 1 : a.data > b.data ? -1 : 0; });
+    var pon = poczatekTygodnia(iso(dzis()));
+    var tydzien = biegi.filter(function (b) { return poczatekTygodnia(b.data) === pon; });
+    var suma = tydzien.reduce(function (a, b) { return a + b.km; }, 0);
+    document.getElementById("suma").textContent = km(suma);
+    document.getElementById("liczba-biegow").textContent = "biegów: " + tydzien.length;
+    var ul = document.getElementById("lista");
+    ul.innerHTML = "";
+    if (!biegi.length) { ul.innerHTML = '<li class="pusto">Brak biegów. Wpisz pierwszy.</li>'; return; }
+    biegi.forEach(function (b) {
+      var li = document.createElement("li");
+      li.innerHTML = '<div><div class="dyst">' + km(b.km) + ' km</div><div class="data">' + ladnaData(b.data) + ' · ' + czasTekst(b.sek) + '</div></div>' +
+                     '<div class="tempo">' + tempo(b.km, b.sek) + ' <small>min/km</small></div>';
+      ul.appendChild(li);
+    });
+  }
+
+  document.getElementById("data").value = iso(dzis());
+  document.getElementById("formularz").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var d = document.getElementById("data").value;
+    var k = parsujDystans(document.getElementById("dystans").value);
+    var s = parsujCzas(document.getElementById("czas").value);
+    var blad = document.getElementById("blad");
+    if (!d) { blad.textContent = "Wpisz datę."; return; }
+    if (k === null) { blad.textContent = "Dystans to liczba większa od zera, np. 5,2."; return; }
+    if (s === null) { blad.textContent = "Czas wpisz jako m:ss albo g:mm:ss, np. 28:36."; return; }
+    blad.textContent = "";
+    biegi.push({ data: d, km: k, sek: s });
+    document.getElementById("dystans").value = "";
+    document.getElementById("czas").value = "";
+    rysuj();
+  });
+
+  // Zmyślona historia: trzy biegi z tego tygodnia (jeśli już minęły) i dwa z poprzedniego.
+  (function () {
+    var pon = poczatekTygodnia(iso(dzis()));
+    var wTygodniu = [[0, 5.2, "28:36"], [1, 8, "44:40"], [2, 10.3, "58:10"]];
+    wTygodniu.forEach(function (r) {
+      var p = pon.split("-"), d = new Date(+p[0], +p[1]-1, +p[2]); d.setDate(d.getDate() + r[0]);
+      if (d <= dzis()) biegi.push({ data: iso(d), km: r[1], sek: parsujCzas(r[2]) });
+    });
+    biegi.push({ data: dniWstecz(((dzis().getDay() + 6) % 7) + 2), km: 6.4, sek: parsujCzas("35:50") });
+    biegi.push({ data: dniWstecz(((dzis().getDay() + 6) % 7) + 4), km: 5, sek: parsujCzas("27:30") });
+    rysuj();
+  })();
+</script>
+</body>
+</html>
