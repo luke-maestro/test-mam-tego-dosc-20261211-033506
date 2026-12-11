@@ -129,3 +129,19 @@ Pytania podważające i odpowiedzi człowieka:
 ## Pierwszy kawałek
 
 - dziennik-biegow
+
+## Lista końcowa
+
+- Technologia: zwykła strona HTML, CSS i JavaScript z prototypu (`public/index.html`), bez konta, serwera aplikacji i bazy; biegi zostają w przeglądarce telefonu.
+- Uruchomienie lokalne: `npm run uruchom`. Sprawdzenie (`npm run verify`): 4 testy przeszły, 0 nie przeszło, skan sekretów bez wycieków.
+- Roadmapa: jedna pozycja, S-01 (change-id `dziennik-biegow`): wpis biegu, tempo na kilometr i suma tygodnia, zapamiętane na telefonie. Polecany pierwszy kawałek: S-01.
+- Scenariusz pierwszej wersji: (1) bieg 5,2 km w 28:36 na liście z tempem 5:30 min/km; (2) trzy biegi z jednego tygodnia (5,2, 8 i 10,3 km) dają sumę 23,5 km; oba kroki sprawdzone w Chromium na 1280×800 i 390×844.
+- Rozstrzygnął agent: typ produktu i technologia, hosting (Cloudflare Workers, plan darmowy, publikacja workflowem GitHub Actions), ochrona podglądów, szkielet i polecenia sprawdzające, zakres roadmapy (jedna pozycja, bez pozycji wdrożenia), ryzyka i warstwy testów.
+- Czas i koszt kroków: tabela w `## Koszty kroków`.
+- Repo: https://github.com/luke-maestro/test-mam-tego-dosc-20261211-033506 (według `gh repo view` nie jest prywatne i nie nazywa się `dziennik-biegow`; do sprawdzenia przez człowieka).
+
+Żeby cała roadmapa poszła bez ciebie, przygotuj:
+- konto Cloudflare (darmowe), token API z edycją Workerów i identyfikator konta (pierwsze „Wdrażamy”, nie S-01);
+- zgodę na plik `.github/workflows/deploy.yml` (pierwsze „Wdrażamy”).
+
+Po posiedzeniu dostępów wklej: `zrób S-01`
