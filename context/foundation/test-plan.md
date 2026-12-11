@@ -1,0 +1,44 @@
+# Test Plan
+
+> Risk-based test plan for this project. Read before writing a new test.
+>
+> Last updated: 2026-12-11
+
+## 1. Strategy
+
+Aplikacja to jeden ekran z dwoma rachunkami (tempo i suma tygodnia), zapisem w pamięci przeglądarki i listą, więc najwięcej testów niesie warstwa jednostkowa (`node:test`, bez przeglądarki): to najtańszy test, który daje prawdziwy sygnał o rachunkach. Test w przeglądarce (Chromium 1280×800 i 390×844) bierze to, czego jednostka nie zobaczy: zapis i odczyt po ponownym otwarciu strony, komunikaty, układ i zgodność ekranów z zaakceptowanym prototypem. Ryzyka pochodzą z kryteriów sukcesu PRD (tempo 5:30, suma 23,5 km), z reguły „suma równa się sumie dystansów” i z tego, że szkielet z prototypu ma dane zmyślone i nie zapisuje niczego w pamięci przeglądarki.
+
+Sprawdzona wartość oczekiwana zawsze pochodzi z PRD (przykłady 5,2 km w 28:36 → 5:30 min/km oraz 5,2 + 8 + 10,3 km → 23,5 km), nigdy z wyniku liczonego przez testowaną funkcję.
+
+## 2. Risk Map
+
+| # | Risk (failure scenario) | Impact | Likelihood | Source (evidence, not anchor) | Response |
+|---|---|---|---|---|---|
+| 1 | Suma kilometrów tygodnia jest zła: bieg z poniedziałku albo z niedzieli wypada z tygodnia (albo wpada bieg z sąsiedniego tygodnia), suma po dodaniu liczb z przecinkiem wychodzi z błędem zaokrąglenia (np. 23,500000000000004), a biegaczka znów nie ufa liczbie, którą miała dostać zamiast kalkulatora. | High | High | PRD Success Criteria (Primary), FR-003, NFR „nie może pomylić sumy”; roadmap S-01 Risk (granice tygodnia, przecinek dziesiętny) | Biegi 5,2 km, 8 km i 10,3 km z jednego tygodnia dają dokładnie „23,5 km”; bieg w poniedziałek i w niedzielę liczy się do tego tygodnia, a bieg z niedzieli poprzedniego tygodnia i z poniedziałku następnego nie; suma pokazana z jednym miejscem po przecinku, z przecinkiem; warstwa: jednostkowa (dla granic i zaokrąglenia) plus jeden test w przeglądarce dla przykładu z PRD; unikać: zegara z prawdziwej daty (testy ustawiają stałą datę, w tym niedzielę, i kończą się tak samo każdego dnia) oraz oczekiwanej sumy liczonej tą samą funkcją co w stronie. |
+| 2 | Zapisane biegi znikają: po zamknięciu i ponownym otwarciu strony lista jest pusta, bo nic nie jest zapisane w pamięci przeglądarki, zapis nie przeżywa odświeżenia albo uszkodzony wpis w pamięci wywala stronę i biegaczka widzi pusty ekran. | High | High | PRD FR-006, Access Control (dane tylko na telefonie); roadmap S-01 Outcome i Risk (utrata biegów); szkielet ma stronę z prototypu bez zapisu | Po zapisie biegu 5,2 km w 28:36 i ponownym otwarciu tego samego adresu bieg jest na liście z tempem 5:30, a suma tygodnia ta sama; uszkodzona albo pusta zawartość pamięci daje pustą listę z zaproszeniem, nie błąd; warstwa: test w przeglądarce (ponowne otwarcie w tym samym kontekście przeglądarki), jednostkowy dla odczytu uszkodzonych danych; unikać: sprawdzania listy tylko na stronie, która jej nie zamknęła (bez przeładowania test przechodzi także na stronie bez zapisu), i nowego kontekstu przeglądarki (ma czystą pamięć, więc test zawsze „gubi” dane). |
+| 3 | Pierwsze otwarcie nie jest puste: lista i suma tygodnia zawierają zmyślone biegi z prototypu, więc suma pokazuje kilometry, których biegaczka nie przebiegła, a zaproszenie do pierwszego biegu się nie pojawia. | High | Medium | PRD FR-005 i Vision („aplikacja zaczyna od pustej listy”); co-zbuduje.md (Istniejące dane); szkielet to strona prototypu z danymi zmyślonymi | W czystej przeglądarce lista jest pusta, widać informację „brak biegów” z zaproszeniem do wpisania pierwszego, a suma tygodnia to 0,0 km; po dodaniu pierwszego biegu zaproszenie znika; warstwa: test w przeglądarce w czystym kontekście; unikać: sprawdzania tylko tego, że po dodaniu biegu „lista rośnie” (przechodzi także z danymi zmyślonymi). |
+| 4 | Tempo na kilometr jest złe: zły wynik przy czasie z godzinami, sekundy w tempie wychodzą jako „5:60”, przecinek w dystansie (5,2) czytany jako 5 albo odrzucany, a biegaczka widzi liczbę, której nie sprawdzi. | High | Medium | PRD Success Criteria (Primary), FR-002, US-01; co-zbuduje.md `**Przykład.**` krok 1 | Bieg 5,2 km w 28:36 pokazuje „5:30 min/km” (to samo wejście, to samo wyjście co w PRD); czas w formie 1:02:03 liczy się z godzinami; sekundy zaokrąglone do 60 przechodzą do następnej minuty; dystans z przecinkiem i z kropką daje to samo; warstwa: jednostkowa, jeden test w przeglądarce dla przykładu z PRD; unikać: oczekiwanego tempa wyliczonego tym samym wzorem co w stronie (test przechodzi także z błędnym wzorem). |
+| 5 | Niepoprawny wpis zostaje zapisany albo psuje stronę: puste pole, zero, liczba ujemna, tekst zamiast liczby, zły format czasu, brak daty. Bieg z błędnymi danymi trafia do sumy (np. „NaN km”), a biegaczka nie dostaje komunikatu, co poprawić; wpisany tekst z kodem HTML trafia na stronę jako kod, nie jako tekst. | High | Medium | PRD FR-004; roadmap S-01 Outcome (komunikat przy pustych lub niepoprawnych polach); abuse lens: dane wpisane przez użytkownika | Dla każdego pustego i niepoprawnego pola (data, dystans, czas) pojawia się czytelny komunikat, bieg nie trafia na listę ani do sumy ani do pamięci przeglądarki, a poprawny wpis po komunikacie się zapisuje; tekst z kodem HTML w polu nie jest wykonywany ani wstawiany jako element; warstwa: jednostkowa (tabela wejść) i jeden test w przeglądarce dla komunikatu; unikać: sprawdzania tylko, że komunikat „jest”, bez sprawdzenia, że bieg nie został zapisany. |
+| 6 | Ekran jest nieużywalny na jednym z dwóch urządzeń albo odbiega od zaakceptowanego prototypu: na telefonie 390×844 strona przewija się w poziomie albo przycisk zapisu, pola lub suma są poza ekranem (zwłaszcza z długą listą biegów), a ciemne tło i duże liczby, które biegaczka zaakceptowała, wyglądają inaczej. | Medium | Medium | PRD Guardrails i NFR (390×844 i 1280×800 bez przewijania w poziomie), Scenariusz pierwszej wersji; zaakceptowany prototyp `context/foundation/prototyp/prototyp.html` (`akceptacja.md`) | W obu rozdzielczościach (Chromium) brak przewijania w poziomie, a pola daty, dystansu i czasu, przycisk zapisu, karta z sumą tygodnia i wiersz listy są widoczne i klikalne, także po dodaniu wielu biegów; ścieżka klikana w prototypie (wpisanie biegu i obejrzenie karty tygodnia i listy) jest ścieżką testu w przeglądarce, a ekrany (pusty, z biegami, z komunikatem błędu) są porównane ze zrzutami z prototypu w tym samym obrazie przeglądarki, z tym samym zegarem i danymi; warstwa: test w przeglądarce w obu rozdzielczościach; unikać: porównania pikselowego z danymi z prawdziwej daty (zrzut zmienia się codziennie) i sprawdzania układu tylko w jednej rozdzielczości. |
+| 7 | Dane biegaczki wychodzą z jej telefonu: strona (albo później wdrożenie) wysyła zapytania poza własny adres, ładuje zewnętrzny skrypt, czcionkę albo licznik, albo zapisuje biegi poza pamięcią przeglądarki; to łamie jej „żadne dane nie opuszczają telefonu”. | High | Low | PRD Guardrails i NFR (dane tylko na telefonie), Access Control; tech-stack.md „Usługi zewnętrzne: brak”; infrastructure.md (publiczny adres bez logowania) | Podczas wpisu, zapisu i ponownego otwarcia jedyne zapytania sieciowe strony idą do jej własnego adresu, a żaden nie niesie danych biegów; warstwa: test w przeglądarce, który zbiera zapytania (tani, jedna asercja); unikać: sprawdzania kodu strony na obecność słów „fetch” (omija zewnętrzne zasoby w HTML i CSS). |
+
+Not tested on purpose: awaria hostingu i dostępność adresu produkcji (sprawa monitoringu i wdrożenia, nie testu rachunków), a także zgodność z przeglądarkami innymi niż Chromium (PRD nie wymaga innych).
+
+## 3. Risks by Roadmap Item
+
+| Roadmap item | Risks |
+|---|---|
+| S-01 `dziennik-biegow` — wpisać bieg (data, dystans, czas) i zobaczyć go z tempem min/km oraz sumę kilometrów tygodnia, zapamiętane na telefonie | #1, #2, #3, #4, #5, #6, #7 |
+
+## 4. Stack
+
+Test base: sparse — jest konfiguracja Playwrighta i `node:test`, ale tylko dwa pliki testów (rachunki oraz ekran wpisu biegu, tylko przykład 5,2 km w 28:36), bez testów sumy tygodnia na ekranie, zapisu, walidacji i porównania z prototypem.
+
+| Layer | Tool | Version | Notes |
+|---|---|---|---|
+| unit + integration | `node:test` (wbudowany w Node.js) | Node.js 24.24.0 | Rachunki (tempo, suma tygodnia, parsowanie dystansu i czasu, walidacja) bez przeglądarki; polecenie `npm test`, wchodzi do `npm run verify`. |
+| e2e | Playwright (`@playwright/test`), Chromium | 1.65.0 | Dwa projekty: komputer 1280×800 i telefon 390×844 (bez względu na urządzenia z PRD); w obu sprawdzenie układu: bez przewijania w poziomie, elementy kroku widoczne i klikalne; ustawiony zegar dla testów tygodnia; polecenie `npm run test:ci` (osobno od `verify`). |
+
+## 5. Quality Gates
+
+The gates are the `## Verify` command in `CLAUDE.md` (and the CI tests section, when present); this plan does not repeat them.

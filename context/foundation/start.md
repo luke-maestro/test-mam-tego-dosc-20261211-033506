@@ -67,6 +67,8 @@ Pytania podważające i odpowiedzi człowieka:
 - rodzaj: inne · krok: szkielet · pytanie: czym jest szkielet Dziennika biegów i jak go uruchamiać i sprawdzać (technika) · rekomendacja: strona z zaakceptowanego prototypu przeniesiona bez zmian do public/index.html, mały serwer plików w Node.js bez zależności (port z PORT, domyślnie 4173, adres z HOST, domyślnie 127.0.0.1), jedno polecenie `npm run uruchom`, sprawdzenie składni zamiast lintera i testy rachunków w wbudowanym teście Node.js, bez nowych bibliotek poza Playwrightem 1.65.0 · wybór: rekomendacja · rozstrzygnął: agent
 - rodzaj: inne · krok: szkielet · pytanie: gdzie biegną testy ekranów i co wchodzi do polecenia sprawdzającego (technika) · rekomendacja: polecenie sprawdzające (`npm run verify`) instaluje zależności, sprawdza składnię, uruchamia testy rachunków i skan sekretów; testy ekranów w Chromium w rozdzielczościach 1280×800 i 390×844 idą do osobnego polecenia `npm run test:ci` z sekcji „Testy w CI”, bez usług lokalnych i bez workflow CI · wybór: rekomendacja · rozstrzygnął: agent
 - rodzaj: zakres · krok: roadmapa · pytanie: ile pozycji ma roadmapa i czy wdrożenie jest jej pozycją, skoro opis „Co zbuduję” nie ma części „Pierwsza wersja i następne kawałki” · rekomendacja: jedna pozycja, pierwsza wersja z opisu (bez fundamentów, bo szkielet jest gotowy), bez pozycji wdrożenia i bez wyboru hostingu, bo hosting wybiera i wdrożenie robi pierwsze „Wdrażamy”; sprawy odłożone z infrastruktury zostają w `context/foundation/infrastructure.md`, a nic z nich nie blokuje pozycji · wybór: rekomendacja · rozstrzygnął: agent
+- rodzaj: zakres · krok: plan-testow · pytanie: które ryzyka i na jakich warstwach pilnują testy pierwszego kawałka (zakres skanu, wywiad i szkic planu testów) · rekomendacja: siedem ryzyk z PRD i opisu (suma tygodnia, zapis po ponownym otwarciu, pusta lista na starcie, tempo, niepoprawne wpisy, układ na dwóch ekranach z porównaniem z prototypem, dane nie wychodzą z telefonu), rachunki w teście Node.js, reszta w Chromium w 1280×800 i 390×844 · wybór: rekomendacja · rozstrzygnął: agent
+- rodzaj: inne · krok: plan-testow · pytanie: jak ocenić bazę testów i czy plan wymaga nowych narzędzi (technika) · rekomendacja: baza „sparse” (konfiguracja i dwa pliki testów), bez nowych narzędzi poza zainstalowanymi: wbudowany test Node.js i Playwright 1.65.0, a testy powstają w kawałku dziennik-biegow, bez osobnych zmian i bez konfiguracji CI · wybór: rekomendacja · rozstrzygnął: agent
 
 ## Decyzje bez podstawy
 
@@ -102,6 +104,16 @@ Pytania podważające i odpowiedzi człowieka:
 
 - czas: 2026-12-11 03:51 · krok: szkielet · powód: odmowa uprawnień: Bash: cd /tmp/przebieg-rozmowy-mh5nrgx8/grupa-1/projekty/dziennik-biegow; cat > README.md <<'EOF' / # Dziennik biegów / Prosta strona do zapisywania biegów na telefonie: po biegu wpisujesz datę, dystans i czas, a aplikacja pokazuje tempo na kilometr i sumę kilometrów tygodnia (od … · zrobiono: przyjęcie · skutek: krok przyjęty, łańcuch dalej
 
+## Programy kroków
+
+- verify, npm run verify, działa
+- npm, npm --version, działa
+- node, node --version, działa
+- git, git --version, działa
+- python3, python3 --version, działa
+- gitleaks, gitleaks version, działa
+- playwright, npx --no-install playwright test, działa
+
 ## Koszty kroków
 
 | Krok | Sesja | Początek | Czas (s) | Model | Wejście | Wyjście | Odczyt cache | Zapis cache | Największy kontekst | Koszt USD | Czas modelu (s) | Czas narzędzi (s) | Testy | Pełne testy | Czas testów (s) | Pierwszy kontekst | Obroty | Pomocnicy | Poziom |
@@ -111,6 +123,7 @@ Pytania podważające i odpowiedzi człowieka:
 | infrastruktura | 3301eca5-5cd9-43e6-9221-6108afcd179e | 2026-12-11T03:40:10+00:00 | 337 | claude-sonnet-5-5 | 51809 | 68217 | 1754039 | 375650 | 120197 | 0.9462 | 367 | 33 | 0 | 0 | 0 | 30353 | 36 | 4 | high |
 | szkielet | 643aa3a3-a9de-4622-b294-1b6dbcc477dc | 2026-12-11T03:45:58+00:00 | 318 | claude-sonnet-5-5 | 58 | 40497 | 3769248 | 143861 | 153935 | 1.3575 | 290 | 43 | 5 | 3 | 16 | 32167 | 53 | 0 | high |
 | roadmapa | 26d87f89-7958-41ab-97cc-7d8011d8cf10 | 2026-12-11T03:51:24+00:00 | 41 | claude-sonnet-5-5 | 11 | 5539 | 265538 | 53184 | 63259 | 0.2947 | 40 | 1 | 0 | 0 | 0 | 33835 | 13 | 0 | high |
+| plan-testow | e966dcaa-abf8-4b48-b639-462c7a46080a | 2026-12-11T03:52:14+00:00 | 101 | claude-sonnet-5-5 | 21 | 12926 | 587671 | 57376 | 67451 | 0.4176 | 95 | 9 | 2 | 2 | 5 | 29268 | 29 | 0 | high |
 
 ## Pierwszy kawałek
 
