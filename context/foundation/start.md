@@ -145,3 +145,9 @@ Pytania podważające i odpowiedzi człowieka:
 - zgodę na plik `.github/workflows/deploy.yml` (pierwsze „Wdrażamy”).
 
 Po posiedzeniu dostępów wklej: `zrób S-01`
+
+## Pytania do właściciela
+
+- zbędne pytania: 0
+- niepełne pytania: 1
+- decyzje z upoważnienia: 0
