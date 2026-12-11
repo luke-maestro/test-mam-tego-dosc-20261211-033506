@@ -59,16 +59,33 @@ Pytania podważające i odpowiedzi człowieka:
 - rodzaj: zakres · krok: akceptacja · pytanie: akceptacja opisu „Co zbuduję”: Przepisałam opis na „Co zbuduję” i sprawdziłam jego formę. Nazwa i wszystkie tematy rozmowy są, a prywatny podgląd na tym serwerze już działa, więc nie dodaję o niego zgody. Co zmieniła Factory: - (przed pierwszą częścią): było: Twoje słowa, opis Maestro i pytania podważające z odpowiedziami, jest: nagłówek „Co zbuduję: Dziennik biegów”. Powód: Twoje słowa i pytania zapisuję osobno w śladzie startu, a opis zaczyna się od nagłówka. Nic z nich nie ginie. - Granice: było „Biegi są tylko biegaczki; nikt inny ich nie ogląda”, jest: zainstaluję tylko narzędzia programisty (Node.js i przeglądarkę do testów) bez administratora, nic nie kosztuje i żadne dane biegaczki nie opuszczają jej telefonu. Powód: ta część ma mówić, co się instaluje, co kosztuje i co wychodzi poza telefon; „nikt inny ich nie ogląda” wynika z tego samego, bo biegi zostają w telefonie. - Istniejące dane: dodała Factory. Dotychczasowe biegi zostają w notatkach telefonu, aplikacja zaczyna od pustej listy. - Czy warto to budować: dodała Factory. Biega cztery razy w tygodniu i co tydzień myli się w sumie; arkusz i Stravę już odrzuciła. Wykonalność: niskie, bo to trzy pola, dwa proste rachunki i lista. - Ograniczenia: dodała Factory. Biegi są zapisane tylko w przeglądarce telefonu, na którym je wpisano. Na innym telefonie albo po wyczyszczeniu danych przeglądarki ich nie będzie. - W czym zbuduję i co zainstaluję: dodała Factory. Zwykła strona (HTML, CSS, JavaScript) bez bazy i bez biblioteki wyglądu, ciemne tło i duże liczby. Testy: wbudowany test Node.js dla rachunków i Playwright dla ekranów w dwóch rozdzielczościach (komputer i telefon). Instaluję Node.js i Playwright z przeglądarką Chromium, bez administratora. - Potrzebne zgody: dodała Factory (niżej). Rozstrzygnęła sama: - Tempo pokazuję jako min/km (5:30), a sumę tygodnia w km z jednym miejscem po przecinku (23,5 km). Tydzień liczę od poniedziałku do niedzieli. - Dane trzymam w przeglądarce telefonu, bo „bez kont i bez logowania” nie zostawia miejsca na konto, a bez bazy nikt poza biegaczką ich nie zobaczy. Nie zbuduję: nic ponad to, o co prosiłaś. Kont i logowania nie będzie, tak jak chciałaś. Zgody: - prywatne repo na GitHubie i wysyłka kodu na końcu startu - domyślne zabezpieczenia projektu Pytanie: czy przyjmujesz ten opis (z różnicami wyżej) i zgody, i mam budować Dziennik biegów? Rekomendacja: „Akceptuję i buduj”. Zyskujesz aplikację, która sama liczy tempo i sumę tygodnia, więc nie mylisz się już na kalkulatorze. Ryzykujesz tylko to, że zapisane biegi zostają na tym jednym telefonie. Gotowe odpowiedzi do wklejenia: - Akceptuję i buduj (klucz buduj) - Akceptuję, zbuduj później (klucz pozniej) sha256: bbb33dfa3a31f8fc8286793a35b8f4cc84592f89e782915f948c7848e5c13268 (odpowiedź człowieka: „„Akceptuję i buduj””) · rekomendacja: akceptacja · wybór: rekomendacja · rozstrzygnął: człowiek · granica: 20 pytaj mnie (jak wiersz 3)
 - rodzaj: zakres · krok: prototyp · pytanie: akceptacja prototypu context/foundation/prototyp: Czy publikujesz prototyp i ruszamy z budową Dziennika biegów? Rekomendacja: „opublikuj”. „opublikuj” to też zgoda na zainstalowanie narzędzi, które wybrała Factory: Node.js oraz Playwright z przeglądarką Chromium, bez administratora. Różnice od gotowej aplikacji: dane są zmyślone i znikają po odświeżeniu, brak testów i stałego adresu. Gotowe odpowiedzi: opublikuj, popraw, zostaw (odpowiedź człowieka: „opublikuj”) · rekomendacja: opublikuj · wybór: rekomendacja · rozstrzygnął: człowiek · granica: 20 pytaj mnie (jak wiersz 3)
 - rodzaj: zakres · krok: prd · pytanie: czy PRD opisuje nową aplikację (od zera), skoro repo ma już commity startu, i jaki to typ produktu · rekomendacja: nowa aplikacja (greenfield), strona w przeglądarce, jedna użytkowniczka · wybór: rekomendacja · rozstrzygnął: agent
+- rodzaj: inne · krok: technologia · pytanie: w czym zbudować Dziennik biegów i czym sprawdzać ekrany · rekomendacja: zwykła strona HTML, CSS i JavaScript jak zaakceptowany prototyp (bez budowania, bez bazy, bez biblioteki wyglądu), test Node.js dla rachunków i Playwright 1.65.0 w Chromium w rozdzielczościach 1280×800 i 390×844 · wybór: rekomendacja · rozstrzygnął: agent
 
 ## Decyzje bez podstawy
 
 ## Wymagania komputera
+
+- git (zabezpieczenia projektu) · sprawdzone: `git --version` · wynik: spełnione (2.43.0)
+- python3 (zabezpieczenia projektu) · sprawdzone: `python3 --version` · wynik: spełnione (3.12.3)
+- gitleaks (zabezpieczenia projektu) · sprawdzone: `gitleaks version` · wynik: spełnione (8.30.1)
+- mise (instalacja narzędzi języka bez roota) · sprawdzone: `mise --version` · wynik: spełnione (2026.11.4)
+- node 24.24.0 (język projektu, z npm; zapisane w mise.toml) · sprawdzone: `mise registry node` (core:node), `mise latest node@24` (24.24.0) i `mise ls --installed node` (puste) · wynik: do instalacji po akceptacji
+- Playwright 1.65.0 z Chromium (testy ekranów; pakiet projektu, klient w JavaScripcie) · sprawdzone: `npm view @playwright/test@1.65.0 version` (1.65.0) i `ls /ms-playwright` (chromium-1254 w kontenerze projektu, PLAYWRIGHT_BROWSERS_PATH=/ms-playwright) · wynik: spełnione
+- port 4173 (lokalny podgląd strony; aplikacja nie ma serwera ani bazy, tylko prosty serwer plików do testów) · sprawdzone: próba połączenia z 127.0.0.1:4173 (python3, tylko odczyt) · wynik: spełnione (port wolny)
+- pamięć (testy w Chromium, min. ok. 1 GB wolnej) · sprawdzone: `free -m` · wynik: spełnione (5477 MB dostępnej)
+- dysk (node, pakiety i Chromium, min. ok. 1 GB wolnego) · sprawdzone: `df -h .` · wynik: spełnione (2,9 GB wolnego w katalogu projektu)
 
 ## Sprawdzalność scenariusza
 
 ## Sprawdzenia przed posiedzeniem
 
 ## Do decyzji na posiedzeniu
+
+- brak
+
+## Ścieżki na żywo
+
+- brak
 
 ## Akceptacja
 
@@ -81,5 +98,6 @@ Pytania podważające i odpowiedzi człowieka:
 | Krok | Sesja | Początek | Czas (s) | Model | Wejście | Wyjście | Odczyt cache | Zapis cache | Największy kontekst | Koszt USD | Czas modelu (s) | Czas narzędzi (s) | Testy | Pełne testy | Czas testów (s) | Pierwszy kontekst | Obroty | Pomocnicy | Poziom |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | prd | 535c8513-dd5c-4c45-924c-70e9d12ff8b4 | 2026-12-11T03:37:42+00:00 | 54 | claude-sonnet-5-5 | 11 | 7766 | 243452 | 60749 | 60751 | 0.3450 | 53 | 1 | 0 | 0 | 0 | 29309 | 14 | 0 | high |
+| technologia | e5af33ee-b632-4b60-a5fb-97946d909cbc | 2026-12-11T03:38:46+00:00 | 76 | claude-sonnet-5-5 | 25 | 9069 | 800227 | 68861 | 78936 | 0.4462 | 71 | 5 | 0 | 0 | 0 | 37599 | 20 | 0 | high |
 
 ## Pierwszy kawałek
