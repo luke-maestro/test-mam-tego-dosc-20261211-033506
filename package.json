@@ -1,0 +1,21 @@
+{
+  "name": "dziennik-biegow",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Dziennik biegów: strona do zapisywania biegów, z tempem na kilometr i sumą tygodnia",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "uruchom": "node scripts/uruchom.mjs",
+    "przygotuj": "node scripts/przygotuj.mjs",
+    "lint": "node scripts/lint.mjs",
+    "test": "node --test \"tests/unit/*.test.mjs\"",
+    "test:ci": "node scripts/przygotuj.mjs --przegladarka && playwright test",
+    "verify": "npm run przygotuj && npm run lint && npm test && gitleaks git --redact --no-banner ."
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.0"
+  }
+}
